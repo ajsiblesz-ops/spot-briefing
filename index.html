@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sell Chevron, Buy Spotify | EOS 2026 Briefing</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --surface: #ffffff; --surface-2: #f6f6f4; --line: #e2e2de;
+    --text: #191919; --text-2: #5f5f5b;
+    --cvx: #257de0; --spot: #f47230; --spy: #8a8a85;
+    --good: #0a7d24; --bad: #c23a3b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--text); background: var(--surface); line-height: 1.55; }
+  header { border-bottom: 1px solid var(--line); background: var(--surface-2); }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding-top: 28px; padding-bottom: 22px; }
+  h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--text-2); margin: 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 14px; }
+  nav a { color: var(--text-2); text-decoration: none; }
+  nav a:hover { color: var(--text); text-decoration: underline; }
+  section { padding: 34px 0 10px; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 22px; margin: 0 0 4px; }
+  h2 .num { color: var(--text-2); font-weight: 500; margin-right: 6px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  .note { color: var(--text-2); font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 18px 0; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  .card .tag { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .card .big { font-size: 40px; font-weight: 700; margin: 2px 0; }
+  .card .k { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding: 6px 0; font-size: 15px; }
+  .card .k span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sell { color: var(--bad); } .buy { color: var(--good); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  p.para { max-width: 760px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 6px; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-size: 13px; color: var(--text-2); font-weight: 600; border-bottom: 1.5px solid #bdbdb8; }
+  .scroll { overflow-x: auto; }
+  .chart-box { position: relative; height: 340px; margin: 8px 0; }
+  .chart-sm { position: relative; height: 240px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .video { position: relative; padding-top: 56.25%; background: var(--surface-2); border: 1px dashed #bdbdb8; border-radius: 10px; margin: 14px 0; }
+  .video iframe, .video .ph { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 10px; }
+  .video .ph { display: flex; align-items: center; justify-content: center; color: var(--text-2); text-align: center; padding: 20px; }
+  .dcf { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 22px; margin-top: 14px; }
+  @media (max-width: 760px) { .dcf { grid-template-columns: 1fr; } }
+  .inputs label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 4px; }
+  .inputs .row { display: flex; gap: 10px; align-items: center; }
+  .inputs input[type=range] { flex: 1; }
+  .inputs input[type=number] { width: 84px; padding: 5px 6px; font-size: 15px; border: 1px solid #bdbdb8; border-radius: 6px; }
+  .cases { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  .cases button { border: 1px solid #bdbdb8; background: var(--surface); border-radius: 6px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
+  .cases button.on { background: var(--text); color: #fff; border-color: var(--text); }
+  .result { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--surface-2); }
+  .result .big { font-size: 42px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  td.hl { font-weight: 700; outline: 2px solid var(--text); outline-offset: -2px; }
+  .heat td.c { color: var(--text); }
+  .pass { color: var(--good); font-weight: 700; } .fail { color: var(--bad); font-weight: 700; }
+  ul.log li { margin-bottom: 6px; }
+  .shout { border-left: 3px solid var(--spot); padding: 6px 12px; background: var(--surface-2); font-size: 14px; margin: 10px 0; }
+  footer { padding: 26px 0 40px; color: var(--text-2); font-size: 13px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Sell Chevron, Buy Spotify</h1>
+  <p class="sub">Alberto Siblesz · Quantitative Finance and AI · EOS 2026 Investment Decision · Data as of Dec 11, 2026</p>
+  <nav>
+    <a href="#verdict">1 Verdict</a><a href="#video">2 Video</a><a href="#price">3 Price chart</a><a href="#risk">4 Risk and return</a>
+    <a href="#money">5 How Spotify makes money</a><a href="#dcf">6 DCF</a><a href="#credit">7 Credit and rates</a>
+    <a href="#portfolio">8 Portfolio impact</a><a href="#test">9 Model test</a><a href="#log">10 Sources and build log</a>
+  </nav>
+</div></header>
+<div class="tradingview-widget-container" aria-label="Live prices for our portfolio"><div class="tradingview-widget-container__widget"></div>
+<script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>{"symbols": [{"proName": "SPOT", "title": "SPOT"}, {"proName": "ORCL", "title": "ORCL"}, {"proName": "SOFI", "title": "SOFI"}, {"proName": "CEG", "title": "CEG"}, {"proName": "NVDA", "title": "NVDA"}, {"proName": "ELF", "title": "ELF"}, {"proName": "CROX", "title": "CROX"}, {"proName": "JNJ", "title": "JNJ"}, {"proName": "WMT", "title": "WMT"}, {"proName": "GILD", "title": "GILD"}, {"proName": "NBIX", "title": "NBIX"}, {"proName": "LLY", "title": "LLY"}, {"proName": "TTWO", "title": "TTWO"}, {"proName": "AAPL", "title": "AAPL"}, {"proName": "PLTR", "title": "PLTR"}, {"proName": "AVGO", "title": "AVGO"}, {"proName": "CVX", "title": "CVX"}, {"proName": "SPY", "title": "SPY"}], "showSymbolLogo": true, "isTransparent": false, "displayMode": "adaptive", "colorTheme": "light", "locale": "en"}</script></div>
+
+<main class="wrap">
+
+<section id="verdict">
+  <h2><span class="num">1</span>The verdict</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="tag sell"><span class="dot" style="background:var(--cvx)"></span>Chevron (CVX)</div>
+      <div class="big sell">SELL</div>
+      <div class="k"><span>Price on Dec 11</span><span>$198.47</span></div>
+      <div class="k"><span>12-month price target</span><span>$182.67</span></div>
+      <div class="k"><span>Change from today</span><span class="sell">−8.0%</span></div>
+      <div class="k"><span>Trigger to change my mind</span><span>Brent above $92 for a quarter</span></div>
+    </div>
+    <div class="card">
+      <div class="tag buy"><span class="dot" style="background:var(--spot)"></span>Spotify (SPOT)</div>
+      <div class="big buy">BUY</div>
+      <div class="k"><span>Price on Dec 11</span><span>$633.95</span></div>
+      <div class="k"><span>12-month price target</span><span id="v-target">$590.32</span></div>
+      <div class="k"><span>Change from today</span><span id="v-up">−6.9%</span></div>
+      <div class="k"><span>Position size</span><span>6% (Chevron's slot)</span></div>
+      <div class="k"><span>Why buy at a fair price</span><span>Best risk spreader</span></div>
+    </div>
+  </div>
+  <h3>Why sell Chevron</h3>
+  <p class="para">We should sell Chevron. Since we bought it in September the stock fell 5.2% while the S&amp;P 500 lost 7.2%, so on paper it held up better than the market. Almost all of that strength came from the oil spike during the Iran conflict. Brent crude climbed to $118 in late October and has since dropped below $85 as Gulf exports came back online. The company's record third quarter was built on prices that no longer exist. Its own guidance says every $1 move in Brent changes profit by about $0.30 a share, so if crude averages $88 next year as Goldman Sachs expects, it should earn close to $13 a share. At the 14 times earnings it usually trades for, that puts my target at $183 twelve months from now, about 8% under today. Right now $198 only makes sense if oil holds near $92 for good. Chevron was also the one holding in our portfolio that moved against the others, so selling it alone would raise our volatility from 23.5% to 25.3%. Spotify pulls that down to 24.3% because its money comes from monthly subscriptions instead of energy prices. I would change my mind if Brent averages above that line for a full quarter.</p>
+  <h3>Why buy Spotify</h3>
+  <p class="para">We should buy Spotify with the money from Chevron. Since September it moved almost completely on its own, with a 0.17 correlation to the rest of our stocks and close to nothing with oil. That's the job Chevron used to do for us, except Spotify earns its money from 306 million people paying every month instead of from crude prices. The business has turned into a cash machine. Free cash flow went from €674 million in 2023 to €3.2 billion over the last year, and it pays for all of it with its own money while buying back shares. My DCF puts it at $590, about 7% under today's price, so I'm not buying it because it's cheap. I'm buying it because no other stock I tested spreads out our risk as well. A 5-year model is a tough test for a company growing 13% a year, and if margins keep climbing the way they have since 2023, my 20% margin guess ends up being low.</p>
+  <h3>Spotify's three biggest risks</h3>
+  <ol>
+    <li><strong>Valuation and rates.</strong> At 36 times forward earnings, more Fed hikes can shrink the multiple fast. A 1% rise in the discount rate cuts my value by about 14% (section 7).</li>
+    <li><strong>AI costs.</strong> Research spending jumped 35% in Q3 and net income fell 42% from a year ago.</li>
+    <li><strong>Label power and competition.</strong> Labels take about two thirds of revenue, and Apple and YouTube Music can undercut on price.</li>
+  </ol>
+  <p class="para"><strong>The bear case:</strong> Spotify is a middleman that hands most of its money to the record labels, so margins can't keep going up, and subscriber growth is slowing. <strong>Why I think they're wrong:</strong> gross margin has gone up every year from 25.8% to 33%, ads went from 3% growth to 9% in one quarter, and price increases keep sticking. My base case only needs 13% sales growth, which is the same pace Spotify is growing right now.</p>
+</section>
+
+<section id="video">
+  <h2><span class="num">2</span>Video</h2>
+  <p class="note" id="video-cap">"Loud &amp; Clear: How the Money Flows" by Spotify (2 min 50 s, YouTube). It shows where the money from subscriptions and ads goes. About two thirds goes to labels and publishers, which is Spotify's biggest cost and the main thing holding its margins down.</p>
+  <div class="video" id="video-box"></div>
+</section>
+
+<section id="price">
+  <h2><span class="num">3</span>Price chart: CVX and SPOT vs SPY</h2>
+  <p class="note">Growth of $100 invested on Sep 1, 2026 (our buy date), through Dec 11, 2026. Adjusted close prices, dividends included. Source: Yahoo Finance, downloaded Dec 12, 2026.</p>
+  <div class="chart-box"><canvas id="priceChart" aria-label="CVX, SPOT and SPY indexed to 100 on Sep 1, 2026"></canvas></div>
+  <p class="note">Dec 11 value: <span class="dot" style="background:var(--spot)"></span>SPOT 116.5 · <span class="dot" style="background:var(--cvx)"></span>CVX 94.8 · <span class="dot" style="background:var(--spy)"></span>SPY 92.8</p>
+</section>
+
+<section id="risk">
+  <h2><span class="num">4</span>Risk and return</h2>
+  <p class="note">Sep 1 to Dec 11, 2026 (71 trading days). Volatility is annualized from daily returns. Sharpe uses the average 13-week T-bill rate of 4.05%. Beta is the slope of daily returns vs SPY.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Measure</th><th><span class="dot" style="background:var(--cvx)"></span>CVX</th><th><span class="dot" style="background:var(--spot)"></span>SPOT</th><th><span class="dot" style="background:var(--spy)"></span>SPY</th></tr></thead>
+    <tbody>
+      <tr><td>Return since Sep 1</td><td>−5.2%</td><td>+16.5%</td><td>−7.2%</td></tr>
+      <tr><td>Volatility</td><td>25.1%</td><td>40.5%</td><td>19.8%</td></tr>
+      <tr><td>Beta (our calculation)</td><td>−0.17</td><td>0.15</td><td>1.00</td></tr>
+      <tr><td>Sharpe ratio</td><td>−0.85</td><td>1.68</td><td>−1.38</td></tr>
+      <tr><td>Max drawdown</td><td>−15.0%</td><td>−15.6%</td><td>−11.5%</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Correlation table</h3>
+  <p class="note">Correlation of daily returns. 1 means they move together, 0 means no link, negative means they move opposite. "Rest of portfolio" is the other 15 stocks, equally weighted.</p>
+  <div class="scroll"><table class="heat" id="corrTable"></table></div>
+  
+</section>
+
+<section id="money">
+  <h2><span class="num">5</span>How Spotify makes money</h2>
+  <p class="para">About 89% of revenue comes from Premium subscriptions (306 million subscribers) and the rest from ads. Around two thirds of every euro goes to labels and artists as royalties, and that cost moves with sales. Research, marketing and admin are more fixed, so when sales rise 10% operating income rises about 25%. That's why margins keep climbing as Spotify grows.</p>
+  <p class="note">Fiscal years ending Dec 31, € millions. Source: Spotify 20-F annual reports (FY2023 to FY2025), SEC EDGAR.</p>
+  <div class="grid3">
+    <div><h3>Revenue (€M)</h3><div class="chart-sm"><canvas id="revChart"></canvas></div></div>
+    <div><h3>Profit margins</h3><div class="chart-sm"><canvas id="marginChart"></canvas></div></div>
+    <div><h3>Free cash flow (€M)</h3><div class="chart-sm"><canvas id="fcfChart"></canvas></div></div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>€ millions</th><th>2023</th><th>2024</th><th>2025</th><th>Last 12 months (Q3 2026)</th></tr></thead>
+    <tbody>
+      <tr><td>Revenue</td><td>13,247</td><td>15,673</td><td>17,186</td><td>18,810</td></tr>
+      <tr><td>Gross margin</td><td>25.8%</td><td>30.2%</td><td>32.0%</td><td>33.0% (Q3)</td></tr>
+      <tr><td>Operating income</td><td>−446</td><td>1,365</td><td>2,198</td><td>2,743</td></tr>
+      <tr><td>Free cash flow</td><td>674</td><td>2,284</td><td>2,872</td><td>3,200</td></tr>
+      <tr><td>Return on invested capital (rough)</td><td>Negative</td><td>~16%</td><td>~21%</td><td>vs ~9% cost of capital</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="dcf">
+  <h2><span class="num">6</span>Interactive DCF: what is Spotify worth?</h2>
+  <p class="note">Same math as my Excel DCF (the class template). It starts from 2025 revenue of $18,545M (€17,186M x 1.0791). Each year, revenue x operating margin is the profit, minus 24.5% tax, minus reinvestment. That cash is shrunk back to today at the discount rate. After year 5, cash grows at the long-term rate forever. Spotify has $10,218M more cash than debt, so I add that and divide by 205.5M shares.</p>
+  <div class="dcf">
+    <div class="inputs">
+      <div class="cases" role="group" aria-label="Scenario">
+        <button data-case="bear">Bear</button><button data-case="base" class="on">Base</button><button data-case="bull">Bull</button>
+      </div>
+      <label for="g">Revenue growth per year</label>
+      <div class="row"><input type="range" id="g-r" min="0" max="30" step="0.5"><input type="number" id="g" min="0" max="30" step="0.5"> %</div>
+      <label for="m">Operating margin</label>
+      <div class="row"><input type="range" id="m-r" min="5" max="40" step="0.5"><input type="number" id="m" min="5" max="40" step="0.5"> %</div>
+      <label for="ri">Reinvestment (% of revenue)</label>
+      <div class="row"><input type="range" id="ri-r" min="-12" max="10" step="0.5"><input type="number" id="ri" min="-12" max="10" step="0.5"> %</div>
+      <label for="w">Discount rate</label>
+      <div class="row"><input type="range" id="w-r" min="6" max="14" step="0.01"><input type="number" id="w" min="6" max="14" step="0.01"> %</div>
+      <label for="tg">Long-term growth after year 5</label>
+      <div class="row"><input type="range" id="tg-r" min="0" max="5" step="0.25"><input type="number" id="tg" min="0" max="5" step="0.25"> %</div>
+      <p class="note">Reinvestment is negative for Spotify because subscribers pay up front and a lot of pay is in stock, so it brings in more cash than its profit (-7.6%, -8.0% and -7.1% in 2023 to 2025).</p>
+    </div>
+    <div>
+      <div class="result">
+        <div class="note">Value per share</div>
+        <div class="big" id="out-val">$0.00</div>
+        <div id="out-up" style="font-weight:600"></div>
+        <div class="note" id="out-why"></div>
+      </div>
+      <div class="scroll"><table id="projTable"></table></div>
+    </div>
+  </div>
+  <h3>Why I picked each case</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Case</th><th>Growth</th><th>Margin</th><th>Reinvest</th><th>Long-term</th><th>Chance</th><th>Value</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Bear</td><td>9%</td><td>16%</td><td>-5%</td><td>2.5%</td><td>25%</td><td id="c-bear"></td><td style="text-align:left">Growth slows as fewer new subscribers sign up and the margin stays near today's 16%</td></tr>
+      <tr><td>Base</td><td>13%</td><td>20%</td><td>-7%</td><td>3%</td><td>50%</td><td id="c-base"></td><td style="text-align:left">Spotify keeps doing what it's doing now. 13% growth in 2025 and 2026, and a margin climbing about 4 points a year averages 20% over 5 years</td></tr>
+      <tr><td>Bull</td><td>16%</td><td>24%</td><td>-8%</td><td>3.5%</td><td>25%</td><td id="c-bull"></td><td style="text-align:left">Ads speed up and price increases stick in every market</td></tr>
+      <tr><td>Weighted</td><td></td><td></td><td></td><td></td><td>100%</td><td id="c-wt" style="font-weight:700"></td><td style="text-align:left">My 12-month price target</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Discount rate: cost of equity = 10-year Treasury 4.88% + beta 0.8 x 5% market premium = 8.88%. Beta 0.8 is the average of my 0.15 and Yahoo's 1.44 (see section 9). Spotify's debt is tiny ($452M vs a $130B market value), so the blended rate is 8.86%.</p>
+  <h3>Sensitivity table (base case value per share)</h3>
+  <p class="note">Each step is 0.5%, the same as my spreadsheet. The outlined cell is the current setting.</p>
+  <div class="scroll"><table id="sensTable"></table></div>
+  <h3>Competitors</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Company</th><th>P/E</th><th>EV/EBITDA</th></tr></thead>
+    <tbody>
+      <tr><td>Spotify (SPOT)</td><td>38.6x</td><td>31.2x</td></tr>
+      <tr><td>Netflix (NFLX)</td><td>17.2x</td><td>7.8x</td></tr>
+      <tr><td>Warner Music (WMG)</td><td>24.3x</td><td>13.6x</td></tr>
+      <tr><td>Tencent Music (TME)</td><td>12.2x</td><td>10.6x</td></tr>
+      <tr><td>Competitor median</td><td>17.2x</td><td>10.6x</td></tr>
+      <tr><td>Spotify's price if it traded like competitors</td><td>$281.70</td><td>$248.34</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Source: Yahoo Finance key statistics (trailing P/E), Dec 12, 2026. Spotify is much more expensive than its competitors. Some of that is fair because it grows faster and has no debt, while Warner Music owes a lot and Netflix and Tencent Music are growing slower. It also means the stock has a long way to fall if growth slows.</p>
+</section>
+
+<section id="credit">
+  <h2><span class="num">7</span>Credit and interest rates</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="tag">Credit</div>
+      <div class="k"><span>Credit rating (S&amp;P / Moody's)</span><span>Not rated</span></div>
+      <div class="k"><span>Total debt</span><span>$452M (mostly leases)</span></div>
+      <div class="k"><span>Cash and short-term investments</span><span>€9.9B</span></div>
+      <div class="k"><span>Interest coverage (EBIT / interest)</span><span>84.7x (Strong)</span></div>
+      <p class="note">Spotify paid off its $1.5B exchangeable notes in cash when they came due in March 2026, so it has no bonds for agencies to rate. Its only interest is about $28M a year on office leases, which 2025 operating profit of $2,372M covers about 85 times.</p>
+    </div>
+    <div class="card">
+      <div class="tag">If rates rise 1%</div>
+      <div class="k"><span>Value at current discount rate</span><span id="r-base"></span></div>
+      <div class="k"><span>Value with discount rate +1%</span><span id="r-up"></span></div>
+      <div class="k"><span>Change</span><span class="sell" id="r-chg"></span></div>
+      <p class="note">Higher rates don't hurt Spotify's business because it has no debt. They hurt its stock price, because profits far in the future are worth less today. This updates with the DCF inputs above.</p>
+    </div>
+  </div>
+</section>
+
+<section id="portfolio">
+  <h2><span class="num">8</span>Portfolio impact</h2>
+  <p class="note">Our portfolio is 16 stocks at equal weight (6.25% each). The trade swaps CVX for SPOT in the same slot. Risk numbers are from daily returns, Sep 1 to Dec 11, 2026.</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Before (with CVX)</th><th>Sell CVX, hold cash</th><th>After (with SPOT)</th></tr></thead>
+    <tbody>
+      <tr><td>Portfolio volatility</td><td>23.5%</td><td>25.3%</td><td>24.3%</td></tr>
+      <tr><td>Portfolio beta</td><td>1.07</td><td>1.16</td><td>1.09</td></tr>
+      <tr><td>New stock's correlation with the other 15</td><td>−0.16 (CVX)</td><td>n/a</td><td>0.17 (SPOT)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Sector mix</h3>
+  <div class="chart-box" style="height:300px"><canvas id="mixChart" aria-label="Sector weights before and after the trade"></canvas></div>
+  <p class="para">Keeping Chevron gives the lowest volatility. Chevron only did that job because of oil, though, and I expect oil to keep falling. Spotify brings most of that protection back without the oil bet, and of the stocks I tested it had the lowest correlation with our portfolio among the higher-growth options (Netflix was 0.34).</p>
+<h3>Live: how our stocks are doing today</h3>
+  <div class="shout">Live portfolio movers inspired by Girish's briefing.</div>
+  <p class="note">Updates on its own every day. Green means the stock is up today and red means it's down. Use the tabs to switch between the whole portfolio and just the trade. Quotes from TradingView, delayed 15 minutes.</p>
+  <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>{"width": "100%", "height": 760, "symbolsGroups": [{"name": "Our portfolio (after the trade)", "symbols": [{"name": "SPOT", "displayName": "SPOT"}, {"name": "ORCL", "displayName": "ORCL"}, {"name": "SOFI", "displayName": "SOFI"}, {"name": "CEG", "displayName": "CEG"}, {"name": "NVDA", "displayName": "NVDA"}, {"name": "ELF", "displayName": "ELF"}, {"name": "CROX", "displayName": "CROX"}, {"name": "JNJ", "displayName": "JNJ"}, {"name": "WMT", "displayName": "WMT"}, {"name": "GILD", "displayName": "GILD"}, {"name": "NBIX", "displayName": "NBIX"}, {"name": "LLY", "displayName": "LLY"}, {"name": "TTWO", "displayName": "TTWO"}, {"name": "AAPL", "displayName": "AAPL"}, {"name": "PLTR", "displayName": "PLTR"}, {"name": "AVGO", "displayName": "AVGO"}]}, {"name": "The trade", "symbols": [{"name": "SPOT", "displayName": "SPOT"}, {"name": "CVX", "displayName": "CVX"}, {"name": "SPY", "displayName": "SPY"}]}], "showSymbolLogo": true, "isTransparent": false, "colorTheme": "light", "locale": "en"}</script></div>
+</section>
+
+<section id="test">
+  <h2><span class="num">9</span>Model test</h2>
+  <h3>Beta check: my calculation vs Yahoo Finance</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Stock</th><th>My beta</th><th>Yahoo beta (5Y monthly)</th><th>Why they're different</th></tr></thead>
+    <tbody>
+      <tr><td>CVX</td><td>−0.17</td><td>0.49</td><td style="text-align:left">Mine uses 71 days of daily returns. This fall Chevron followed oil, and oil fell when stocks rose (oil vs SPY correlation −0.37), so the short-term beta went negative.</td></tr>
+      <tr><td>SPOT</td><td>0.15</td><td>1.44</td><td style="text-align:left">Spotify's biggest moves this fall came from its own news (+11% after Q3 earnings). Over 5 years it moves a lot with tech stocks, so the long-term beta is much higher. I use the average of the two in my discount rate.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>DCF check: website vs spreadsheet</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Case</th><th>Spreadsheet value</th><th>Website value</th><th>Match?</th></tr></thead>
+    <tbody id="checkBody"></tbody>
+  </table></div>
+  <p class="note">The website runs the same formulas as my spreadsheet. This table checks them against each other to the cent every time the page loads.</p>
+</section>
+
+<section id="log">
+  <h2><span class="num">10</span>Sources and build log</h2>
+  <h3>Data sources</h3>
+  <ul>
+    <li>Yahoo Finance: daily adjusted prices for CVX, SPOT, SPY, XLE, XOM, COP, NFLX, WM, KO and our 15 holdings, Aug 3 to Dec 11, 2026 (downloaded Dec 12, 2026). Key statistics and betas (Dec 12, 2026). EUR/USD 1.0791 (Dec 11, 2026).</li>
+    <li>Yahoo Finance: 13-week T-bill yield (^IRX), 10-year Treasury yield (^TNX) and Brent crude futures, Aug 3 to Dec 11, 2026 (downloaded Dec 12, 2026).</li>
+    <li>Chevron Q3 2026 earnings release (Oct 30, 2026) and 2025 10-K, SEC EDGAR.</li>
+    <li>Spotify 20-F annual reports for FY2023 to FY2025 and Q3 2026 6-K (Oct 22, 2026), SEC EDGAR and Spotify Investor Relations. Spotify is based in Luxembourg, so it files a 20-F and 6-K instead of a 10-K and 10-Q.</li>
+    <li>Goldman Sachs 2027 Brent forecast of $88 (accessed Dec 2026).</li>
+  </ul>
+  <h3>Key prompts I used</h3>
+  <ul class="log">
+    <li>"My stock is Chevron and my class started the portfolio Sep 1st… I would sell now. Explain what the instructions are asking for each part."</li>
+    <li>"I'm still not confident on switching from CVX to LMT because it's very similar macro forces. Think of my teacher when they see this."</li>
+    <li>"You are pulling these stocks out of nowhere." This led to a rule-based screen of 125 stocks for volatility, correlation and oil exposure, which is how I found Spotify.</li>
+    <li>"Make sure the paragraph is how I write."</li>
+  </ul>
+  <h3>Mistakes the AI made that I caught</h3>
+  <ul class="log">
+    <li>It first argued Chevron "performed badly." Chevron actually beat the S&amp;P 500, so we rebuilt the sell case around oil prices and valuation.</li>
+    <li>It said Lockheed Martin would diversify us "without tying us to oil." I checked and LMT still had a 0.52 weekly correlation with Brent, which is why I dropped it.</li>
+    <li>It downloaded the wrong year of prices at first (2025 instead of 2026) because of a date error in the request.</li>
+    <li>The first version of this site used a 10-year DCF that didn't match the class template. It said $697 a share, while the template's 5-year math says $583. I switched the site to the template's exact formulas so the two match to the cent.</li>
+    <li>Its first portfolio volatility numbers used Aug to Dec data, while Part 1 used Sep 1 onward. I made every number use the same Sep 1 start.</li>
+  </ul>
+  <h3>What I learned</h3>
+  <p class="para">This project taught me that a stock's price and what a company is worth are two different things. Building the DCF for Spotify showed me how much the answer depends on a few guesses. Moving the discount rate half a point changed the value by about $50 a share. I also learned how bonds connect to all of it. The 10-year Treasury yield sets the starting point for the discount rate, so when rates go up every dollar a company will earn in the future is worth less today. That's why growth stocks like Spotify fall the most when the Fed hikes. Looking at credit ratings and interest coverage showed me how to tell if a company can handle its debt, and Spotify paying off its bonds in cash told me a lot about how strong it is. Tools like beta, correlation, the Sharpe ratio and max drawdown helped me see risk in a way a price chart never shows. The biggest thing I learned is that a DCF doesn't predict the future. It shows what you have to believe for a price to make sense.</p>
+  <h3>Classmate shout-out</h3>
+  <div class="shout" id="shout2">Thanks to Girish. The live portfolio movers table in section 8 is my version of the live stock board on his briefing.</div>
+</section>
+
+</main>
+<footer class="wrap">Built with Claude as a coding partner. Not investment advice. Class project for Quantitative Finance and AI, Dec 2026.</footer>
+
+<script>
+const DATA = {"idx":{"dates":["09-01","09-02","09-03","09-04","09-08","09-09","09-10","09-11","09-14","09-15","09-16","09-17","09-18","09-21","09-22","09-23","09-24","09-25","09-28","09-29","09-30","10-01","10-02","10-05","10-06","10-07","10-08","10-09","10-12","10-13","10-14","10-15","10-16","10-19","10-20","10-21","10-22","10-23","10-26","10-27","10-28","10-29","10-30","11-02","11-03","11-04","11-05","11-06","11-09","11-10","11-11","11-12","11-13","11-16","11-17","11-18","11-19","11-20","11-23","11-24","11-25","11-27","11-30","12-01","12-02","12-03","12-04","12-07","12-08","12-09","12-10","12-11"],"CVX":[100.0,100.35,100.13,98.84,99.41,101.31,100.81,101.43,100.53,103.19,100.23,100.25,99.27,96.5,95.91,97.38,97.44,96.88,97.78,96.84,96.76,98.13,97.94,97.83,98.36,97.21,100.24,100.44,101.87,103.17,105.21,103.92,106.61,106.31,106.95,107.45,107.41,110.5,109.93,108.14,108.6,109.67,111.6,107.92,106.74,102.8,100.89,100.74,99.87,100.08,101.06,102.51,104.19,102.89,102.41,98.36,98.66,99.55,98.5,99.72,100.78,101.5,101.28,102.05,103.04,101.44,101.43,101.29,101.5,101.46,100.37,94.82],"SPOT":[100.0,102.8,102.93,99.68,97.15,96.11,95.88,96.62,102.23,102.59,100.6,97.19,93.62,94.97,92.13,93.8,93.98,93.73,91.43,90.72,89.57,90.31,86.9,88.77,89.71,94.26,96.74,97.24,97.18,96.93,96.29,98.02,97.48,95.33,96.68,96.54,107.26,107.36,105.18,102.08,98.94,102.41,109.06,109.17,110.28,115.35,112.91,110.82,111.94,111.41,111.94,109.99,112.58,112.42,110.63,111.34,107.3,106.04,107.64,110.22,113.29,114.01,114.41,114.89,116.66,115.76,115.87,117.54,118.79,119.15,116.84,116.5],"SPY":[100.0,100.44,101.49,101.1,100.55,100.08,99.48,100.33,99.88,99.42,98.99,100.11,100.24,101.79,101.78,101.04,100.96,101.51,100.75,100.57,100.36,100.54,101.28,101.97,102.53,102.28,101.85,102.46,102.4,102.38,101.28,101.57,100.44,100.87,101.21,101.74,100.54,100.01,100.72,101.29,101.63,101.25,99.45,98.97,99.27,100.91,96.46,96.76,99.05,98.69,99.99,99.64,99.27,97.38,96.39,96.09,94.21,90.78,95.05,94.59,94.32,95.85,96.45,97.26,97.23,97.27,95.81,94.91,95.32,95.38,92.58,92.81]},"corr":{"CVX":{"CVX":1.0,"SPOT":0.08,"SPY":-0.14,"Rest of portfolio":-0.16,"Brent oil":0.66},"SPOT":{"CVX":0.08,"SPOT":1.0,"SPY":0.07,"Rest of portfolio":0.17,"Brent oil":0.05},"SPY":{"CVX":-0.14,"SPOT":0.07,"SPY":1.0,"Rest of portfolio":0.91,"Brent oil":-0.37},"Rest of portfolio":{"CVX":-0.16,"SPOT":0.17,"SPY":0.91,"Rest of portfolio":1.0,"Brent oil":-0.32},"Brent oil":{"CVX":0.66,"SPOT":0.05,"SPY":-0.37,"Rest of portfolio":-0.32,"Brent oil":1.0}}};
+const VIDEO_URL = "https://www.youtube.com/embed/wEFL_QCkn6Y";   // paste a YouTube embed link here, e.g. https://www.youtube.com/embed/VIDEO_ID
+
+// ---------- video ----------
+(function () {
+  const box = document.getElementById("video-box");
+  if (VIDEO_URL) box.innerHTML = '<iframe src="' + VIDEO_URL + '" title="Video about Spotify and the music streaming business" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+  else box.innerHTML = '<div class="ph">Video goes here. Paste a YouTube embed link into VIDEO_URL at the bottom of index.html.</div>';
+})();
+
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.color = "#5f5f5b";
+Chart.defaults.borderColor = "#ecece8";
+const C = { cvx: "#257de0", spot: "#f47230", spy: "#8a8a85", g1: "#257de0", g2: "#f47230", g3: "#00b894" };
+
+// ---------- price chart ----------
+const fmtDate = d => { const [mm, dd] = d.split("-"); return ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+mm] + " " + (+dd); };
+new Chart(document.getElementById("priceChart"), {
+  type: "line",
+  data: { labels: DATA.idx.dates.map(fmtDate), datasets: [
+    { label: "SPOT", data: DATA.idx.SPOT, borderColor: C.spot, backgroundColor: C.spot, borderWidth: 2, pointRadius: 0, tension: 0.15 },
+    { label: "CVX", data: DATA.idx.CVX, borderColor: C.cvx, backgroundColor: C.cvx, borderWidth: 2, pointRadius: 0, tension: 0.15 },
+    { label: "SPY", data: DATA.idx.SPY, borderColor: C.spy, backgroundColor: C.spy, borderWidth: 2, borderDash: [5, 4], pointRadius: 0, tension: 0.15 } ] },
+  options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+    plugins: { legend: { position: "top", align: "start", labels: { usePointStyle: true, boxWidth: 8 } },
+      tooltip: { callbacks: { label: c => c.dataset.label + ": $" + c.parsed.y.toFixed(1) } } },
+    scales: { y: { title: { display: true, text: "Value of $100 invested Sep 1" } }, x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } } } }
+});
+
+// ---------- correlation table (heat cells) ----------
+(function () {
+  const names = Object.keys(DATA.corr);
+  const t = document.getElementById("corrTable");
+  let h = "<thead><tr><th></th>" + names.map(n => "<th>" + n + "</th>").join("") + "</tr></thead><tbody>";
+  for (const r of names) {
+    h += "<tr><td>" + r + "</td>";
+    for (const c of names) {
+      const v = DATA.corr[c][r];
+      const a = Math.min(Math.abs(v), 1) * 0.55;
+      const bg = r === c ? "#efefec" : (v >= 0 ? `rgba(244,114,48,${a})` : `rgba(37,125,224,${a})`);
+      h += `<td class="c" style="background:${bg}">${v.toFixed(2)}</td>`;
+    }
+    h += "</tr>";
+  }
+  t.innerHTML = h + "</tbody>";
+})();
+
+// ---------- 3-year charts ----------
+const yrs = ["2023", "2024", "2025"];
+const barOpts = (fmt) => ({ maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.parsed.y) } } },
+  scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { callback: v => fmt(v) } } } });
+const eur = v => "€" + Math.round(v).toLocaleString();
+new Chart(document.getElementById("revChart"), { type: "bar",
+  data: { labels: yrs, datasets: [{ data: [13247, 15673, 17186], backgroundColor: C.spot, borderRadius: 4, maxBarThickness: 46 }] }, options: barOpts(eur) });
+new Chart(document.getElementById("fcfChart"), { type: "bar",
+  data: { labels: yrs, datasets: [{ data: [674, 2284, 2872], backgroundColor: C.spot, borderRadius: 4, maxBarThickness: 46 }] }, options: barOpts(eur) });
+new Chart(document.getElementById("marginChart"), { type: "line",
+  data: { labels: yrs, datasets: [
+    { label: "Gross", data: [25.8, 30.2, 32.0], borderColor: C.g1, backgroundColor: C.g1, borderWidth: 2, pointRadius: 4 },
+    { label: "FCF", data: [5.1, 14.6, 16.7], borderColor: C.g3, backgroundColor: C.g3, borderWidth: 2, pointRadius: 4 },
+    { label: "Operating", data: [-3.4, 8.7, 12.8], borderColor: C.g2, backgroundColor: C.g2, borderWidth: 2, pointRadius: 4 } ] },
+  options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+    plugins: { legend: { position: "top", align: "start", labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y.toFixed(1) + "%" } } },
+    scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => v + "%" } } } } });
+
+// ---------- DCF (same formulas as the class Excel template) ----------
+const BASE = { rev0: 18545, tax: 0.245, netDebt: -10218, shares: 205.5, price: 633.95, debt: 452, rf: 0.0488, beta: 0.8, mrp: 0.05, kd: 0.059 };
+const mcap = BASE.price * BASE.shares;
+const WACC = mcap / (mcap + BASE.debt) * (BASE.rf + BASE.beta * BASE.mrp) + BASE.debt / (mcap + BASE.debt) * BASE.kd * (1 - BASE.tax);
+const CASES = { bear: { g: 9, m: 16, ri: -5, tg: 2.5, p: 0.25 }, base: { g: 13, m: 20, ri: -7, tg: 3, p: 0.5 }, bull: { g: 16, m: 24, ri: -8, tg: 3.5, p: 0.25 } };
+const SHEET = { bear: 376.85, base: 583.44, bull: 817.53, weighted: 590.32 };  // from my Excel DCF
+function dcf(g, m, ri, w, tg, wantRows) {   // g, m, ri, tg as decimals, w as decimal
+  let rev = BASE.rev0, pv = 0, f = 0; const rows = [];
+  for (let t = 1; t <= 5; t++) {
+    rev = rev * (1 + g);
+    const ebit = rev * m, tax = -ebit * BASE.tax, reinv = -rev * ri;
+    f = ebit + tax + reinv;
+    const disc = f / Math.pow(1 + w, t);
+    pv += disc;
+    rows.push({ t, rev, ebit, tax, reinv, f, disc });
+  }
+  const tv = w <= tg ? 0 : f * (1 + tg) / (w - tg);
+  const tvpv = tv / Math.pow(1 + w, 5);
+  const value = (pv + tvpv - BASE.netDebt) / BASE.shares;
+  return wantRows ? { value, rows, tvpv, pv } : value;
+}
+const caseVal = c => dcf(c.g / 100, c.m / 100, c.ri / 100, WACC, c.tg / 100);
+const money = v => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1) + "%";
+const fm = v => (v < 0 ? "(" + Math.round(-v).toLocaleString() + ")" : Math.round(v).toLocaleString());
+const ids = ["g", "m", "ri", "w", "tg"];
+let wState = WACC;   // exact discount rate until the visitor edits the box
+function setInputs(c) {
+  const v = { g: c.g, m: c.m, ri: c.ri, w: +(WACC * 100).toFixed(2), tg: c.tg };
+  ids.forEach(k => { document.getElementById(k).value = v[k]; document.getElementById(k + "-r").value = v[k]; });
+  wState = WACC;
+}
+function update() {
+  const [g, m, ri, wBox, tg] = ids.map(k => parseFloat(document.getElementById(k).value) / 100);
+  const w = wState;
+  const out = document.getElementById("out-val"), el = document.getElementById("out-up");
+  if ([g, m, ri, w, tg].some(isNaN) || w <= tg) { out.textContent = "—"; el.textContent = "Discount rate must be above long-term growth."; el.style.color = "var(--bad)"; return; }
+  const r = dcf(g, m, ri, w, tg, true);
+  out.textContent = money(r.value);
+  const up = r.value / BASE.price - 1;
+  el.textContent = pct(up) + " vs today's $633.95"; el.style.color = up >= 0 ? "var(--good)" : "var(--bad)";
+  document.getElementById("out-why").textContent = "Value after year 5 is " + Math.round(r.tvpv / (r.pv + r.tvpv) * 100) + "% of the total.";
+  let h = "<thead><tr><th>$ millions</th>" + r.rows.map(x => "<th>" + (2025 + x.t) + "</th>").join("") + "</tr></thead><tbody>";
+  const line = (lab, key) => "<tr><td>" + lab + "</td>" + r.rows.map(x => "<td>" + fm(x[key]) + "</td>").join("") + "</tr>";
+  h += line("Revenue", "rev") + line("Operating profit", "ebit") + line("Less: taxes", "tax") + line("Less: reinvestment", "reinv") + line("Free cash flow", "f") + line("Value today", "disc");
+  document.getElementById("projTable").innerHTML = h + "</tbody>";
+  const ws = [-2, -1, 0, 1, 2].map(d => w + d * 0.005), tgs = [-2, -1, 0, 1, 2].map(d => tg + d * 0.005);
+  let s = "<thead><tr><th>Discount rate ↓ / Long-term growth →</th>" + tgs.map(x => "<th>" + (x * 100).toFixed(1) + "%</th>").join("") + "</tr></thead><tbody>";
+  ws.forEach((wi, i) => {
+    s += "<tr><td>" + (wi * 100).toFixed(2) + "%</td>";
+    tgs.forEach((ti, j) => { const hl = i === 2 && j === 2 ? ' class="hl"' : ""; s += `<td${hl}>${wi > ti ? "$" + Math.round(dcf(g, m, ri, wi, ti)).toLocaleString() : "n/a"}</td>`; });
+    s += "</tr>";
+  });
+  document.getElementById("sensTable").innerHTML = s + "</tbody>";
+  const up1 = dcf(g, m, ri, w + 0.01, tg);
+  document.getElementById("r-base").textContent = money(r.value) + " at " + (w * 100).toFixed(2) + "%";
+  document.getElementById("r-up").textContent = money(up1) + " at " + ((w + 0.01) * 100).toFixed(2) + "%";
+  document.getElementById("r-chg").textContent = pct(up1 / r.value - 1);
+}
+function clearCase() { document.querySelectorAll(".cases button").forEach(b => b.classList.remove("on")); }
+ids.forEach(k => {
+  const n = document.getElementById(k), rg = document.getElementById(k + "-r");
+  const onEdit = src => () => { (src === rg ? n : rg).value = src.value; if (k === "w") wState = parseFloat(n.value) / 100; clearCase(); update(); };
+  rg.addEventListener("input", onEdit(rg)); n.addEventListener("input", onEdit(n));
+});
+document.querySelectorAll(".cases button").forEach(b => b.addEventListener("click", () => { clearCase(); b.classList.add("on"); setInputs(CASES[b.dataset.case]); update(); }));
+setInputs(CASES.base); update();
+const vals = {}; for (const k in CASES) { vals[k] = caseVal(CASES[k]); document.getElementById("c-" + k).textContent = money(vals[k]); }
+vals.weighted = vals.bear * CASES.bear.p + vals.base * CASES.base.p + vals.bull * CASES.bull.p;
+document.getElementById("c-wt").textContent = money(vals.weighted);
+document.getElementById("v-target").textContent = money(vals.weighted);
+document.getElementById("v-up").textContent = pct(vals.weighted / BASE.price - 1);
+
+// ---------- model test ----------
+(function () {
+  let h = "";
+  for (const k of ["bear", "base", "bull", "weighted"]) {
+    const site = vals[k], sheet = SHEET[k];
+    const ok = Math.round(site * 100) === Math.round(sheet * 100);
+    h += `<tr><td>${k[0].toUpperCase() + k.slice(1)}</td><td>${money(sheet)}</td><td>${money(site)}</td><td class="${ok ? "pass" : "fail"}">${ok ? "✓ Match" : "✗ Off"}</td></tr>`;
+  }
+  document.getElementById("checkBody").innerHTML = h;
+})();
+
+// ---------- sector mix ----------
+const sectors = ["Tech", "Health care", "Consumer staples", "Comm. services", "Energy", "Financials", "Utilities", "Cons. discretionary"];
+const before = [5, 4, 2, 1, 1, 1, 1, 1].map(x => x / 16 * 100), after = [5, 4, 2, 2, 0, 1, 1, 1].map(x => x / 16 * 100);
+new Chart(document.getElementById("mixChart"), { type: "bar",
+  data: { labels: sectors, datasets: [
+    { label: "Before (CVX)", data: before, backgroundColor: C.cvx, borderRadius: 4, maxBarThickness: 26 },
+    { label: "After (SPOT)", data: after, backgroundColor: C.spot, borderRadius: 4, maxBarThickness: 26 } ] },
+  options: { maintainAspectRatio: false, plugins: { legend: { position: "top", align: "start", labels: { usePointStyle: true, boxWidth: 8 } },
+    tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y.toFixed(2) + "%" } } },
+    scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { callback: v => v + "%" } } } } });
+
+// ---------- live widget fallback note ----------
+setTimeout(() => {
+  document.querySelectorAll(".tradingview-widget-container").forEach(c => {
+    if (!c.querySelector("iframe")) {
+      const n = document.createElement("p"); n.className = "note";
+      n.textContent = "Live prices load here on the published site. This preview blocks outside data.";
+      c.appendChild(n);
+    }
+  });
+}, 6000);
+</script>
+</body>
+</html>
